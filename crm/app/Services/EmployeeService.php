@@ -64,4 +64,10 @@ class EmployeeService
 
         return $record;
     }
+
+    public function delete(int $id) : void
+    {
+        $employee = Auth::user()->employees()->findOrFail($id);
+        $employee->delete();
+    }
 }
