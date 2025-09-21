@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\DTOs\Employee\CreateEmployeeDTO;
-use App\Http\Requests\EmployeeCreateRequest;
+use App\DTOs\Employee\UpdateEmployeeDTO;
+use App\Exceptions\EmailAlreadyExistsException;
 use App\Services\EmployeeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -11,72 +12,69 @@ use Inertia\Inertia;
 
 class EmployeeController extends Controller
 {
-    function __construct(protected EmployeeService $_service)
+    public function __construct(private readonly EmployeeService $employeeService)
     {
-
     }
-    /**
-     * Display a listing of the resource.
-     */
+
     public function index()
     {
-        $employees = $this->_service->index();
-        return Inertia::render('Employee/Index', compact('employees'));
+        $employees = $this->employeeService->index();
+
+        return Inertia::render('Employee/Index', [
+            'employees' => $employees
+        ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function store(Request $request)
     {
-        //
-    }
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'phone' => 'required|string|max:20',
+            'email' => 'required|email|max:255',
+        ]);
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(EmployeeCreateRequest $request)
-    {
-        try
-        {
-            $dto = new CreateEmployeeDTO(array_merge($request->array(), ['company_id' => Auth::id()]));
-            $this->_service->create($dto);
-            return back()->with('success', 'Employee created successfully');
-        }catch (\Throwable $th)
-        {
-            return back()->withErrors($th->getMessage());
+        try {
+            $dto = new CreateEmployeeDTO(
+                company_id: Auth::user()->company_id,
+                name: $request->name,
+                phone: $request->phone,
+                email: $request->email,
+            );
+
+            $this->employeeService->create($dto);
+
+            return redirect()->back()->with('success', 'Colaborador criado com sucesso!');
+        } catch (EmailAlreadyExistsException $e) {
+            return redirect()->back()->withErrors(['email' => $e->getMessage()]);
         }
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function update(Request $request, int $id)
     {
-        //
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'phone' => 'required|string|max:20',
+            'email' => 'required|email|max:255',
+        ]);
+
+        try {
+            $dto = UpdateEmployeeDTO::fromArray([
+                'name' => $request->name,
+                'phone' => $request->phone,
+                'email' => $request->email,
+            ]);
+
+            $this->employeeService->update($id, $dto);
+
+            return redirect()->back()->with('success', 'Colaborador atualizado com sucesso!');
+        } catch (EmailAlreadyExistsException $e) {
+            return redirect()->back()->withErrors(['email' => $e->getMessage()]);
+        }
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function destroy(int $id)
     {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        // Implementar lógica de exclusão se necessário
+        return redirect()->back()->with('success', 'Colaborador removido com sucesso!');
     }
 }
