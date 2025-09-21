@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\DTOs\Employee\CreateEmployeeDTO;
 use App\DTOs\Employee\UpdateEmployeeDTO;
 use App\Exceptions\EmailAlreadyExistsException;
+use App\Http\Requests\EmployeeUpdateRequest;
 use App\Services\EmployeeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -25,21 +26,10 @@ class EmployeeController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(EmployeeUpdateRequest $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'phone' => 'required|string|max:20',
-            'email' => 'required|email|max:255',
-        ]);
-
         try {
-            $dto = new CreateEmployeeDTO(
-                company_id: Auth::user()->company_id,
-                name: $request->name,
-                phone: $request->phone,
-                email: $request->email,
-            );
+            $dto = new CreateEmployeeDTO(array_merge($request->array(), ['company_id' => Auth::user()->id]));
 
             $this->employeeService->create($dto);
 
