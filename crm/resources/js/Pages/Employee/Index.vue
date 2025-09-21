@@ -4,6 +4,7 @@ import CreateEmployeeModal from "@/Components/Employee/CreateEmployeeModal.vue";
 import { ref } from "vue";
 import Emplooye from "@/types/Emplooye";
 import EditEmployeeModal from "@/Components/Employee/EditEmployeeModal.vue";
+import DeleteEmployeeModal from "@/Components/Employee/DeleteEmployeeModal.vue";
 
 const page = usePage();
 const props = defineProps([
@@ -12,6 +13,8 @@ const props = defineProps([
 
 const selectedEmployee = ref<Emplooye | null>(null);
 const showEmployeeDetails = ref(false);
+const showDeleteModal = ref(false);
+const employeeToDelete = ref<Emplooye | null>(null);
 
 const showEmployeeDetailsModal = (employee: Emplooye) => {
     selectedEmployee.value = employee;
@@ -44,6 +47,25 @@ const closeEmployeeModal = () => {
     employeeModal.value = false;
 }
 
+// Função para abrir o modal de exclusão
+const openDeleteModal = (employee: any) => {
+    const employeeData: Emplooye = {
+        id: employee.id,
+        name: employee.nome,
+        phone: employee.telefone,
+        email: employee.email,
+        created_at: employee.created_at,
+        updated_at: employee.updated_at
+    };
+    employeeToDelete.value = employeeData;
+    showDeleteModal.value = true;
+}
+
+const closeDeleteModal = () => {
+    employeeToDelete.value = null;
+    showDeleteModal.value = false;
+}
+
 // Função para formatar data
 const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -58,6 +80,7 @@ const formatDate = (dateString: string) => {
     <div class="min-h-screen bg-gray-50 p-6 relative">
         <CreateEmployeeModal v-if="employeeModal" @close-modal="closeEmployeeModal" />
         <EditEmployeeModal v-if="selectedEmployee" :employee="selectedEmployee" @close-modal="closeEmployeeDetailsModal" />
+        <DeleteEmployeeModal v-if="showDeleteModal" :employee="employeeToDelete" @close-modal="closeDeleteModal" />
 
         <!-- Header -->
         <div class="mb-8">
@@ -126,7 +149,7 @@ const formatDate = (dateString: string) => {
                             </button>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
-                            <button class="bg-red-100 hover:bg-red-200 text-red-600 p-2 rounded-full transition-colors">
+                            <button @click="openDeleteModal(employee)" class="bg-red-100 hover:bg-red-200 text-red-600 p-2 rounded-full transition-colors">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                 </svg>
