@@ -33,7 +33,7 @@ const submit = () => {
 </script>
 
 <template>
-    <div class="w-full h-screen bg-black bg-opacity-25 flex justify-center items-center">
+    <div class="w-screen h-screen bg-black bg-opacity-25 flex justify-center items-center absolute top-0 left-0 z-40">
         <form @submit.prevent="submit"
               class="space-y-5 bg-white p-8 rounded-2xl shadow-lg mb-1 border-slate-300 max-w-2xl w-full">
             <h2 class="font-semibold text-2xl">Cadastrar Colaborador</h2>
