@@ -6,7 +6,7 @@ use App\Http\Controllers\Auth\RegisteredCompanyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeController;
 
-Route::get('/', fn() => inertia('Index'))->name('index');
 Route::middleware('guest')->group( function (){
+    Route::inertia('/register', 'Register')->name('register');
     Route::post('/register', [CompanyController::class, 'store'])->name('company.register');
 });
