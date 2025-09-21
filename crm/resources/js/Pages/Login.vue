@@ -1,0 +1,97 @@
+<script setup lang="ts">
+import {Head, useForm, usePage} from "@inertiajs/vue3";
+import {RegisterForm} from "@/types/RegisterForm";
+import {ref, onMounted, watch} from 'vue';
+import {useToast} from 'vue-toastification';
+import LoginForm from "@/types/LoginForm";
+
+const form = useForm<LoginForm>({
+    cnpj: '',
+    password: ''
+});
+
+const showPassword = ref(false);
+const showPasswordConfirmation = ref(false);
+const toast = useToast();
+const page = usePage();
+
+function submit() {
+    form.post(route('company.login'));
+}
+
+onMounted(() => {
+    if (page.props.error) {
+        toast.error(page.props.error);
+    }
+    if (page.props.success) {
+        toast.success(page.props.success);
+    }
+    if (window.location.search.includes('auth=true')) {
+        toast.success('Cadastro realizado com sucesso!');
+        const url = new URL(window.location.href);
+        url.searchParams.delete('auth');
+        window.history.replaceState({}, document.title, url.pathname);
+    }
+});
+
+watch(
+    () => page.props,
+    (newProps) => {
+        if (newProps.success) {
+            toast.success(newProps.success);
+        }
+        if (newProps.error) {
+            toast.error(newProps.error);
+        }
+    }
+);
+
+</script>
+
+<template>
+    <div class="grid md:grid-cols-2 w-full h-screen">
+        <div class="w-full h-full flex flex-col justify-center items-center bg-slate-100 rounded-e-2xl">
+            <form @submit.prevent="submit" class="space-y-4 bg-white p-8 rounded-lg shadow-lg mb-1 border-slate-300 max-w-md w-full">
+                <div class="flex flex-col items-center justify-center">
+                    <h2 class="font-bold text-2xl">Registre sua empresa</h2>
+                    <p class="text-slate-500 text-center">Cadastre-se para gerenciar seus colaboradores com eficiencia e segurança</p>
+                </div>
+                <div v-if="Object.keys(page.props.errors || {}).length > 0" class="mb-4">
+                    <div v-for="(error, key) in page.props.errors" :key="key" class="bg-red-100 text-red-700 rounded p-2 mb-1 text-center">
+                        {{ error }}
+                    </div>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label class="font-medium">CNPJ</label>
+                    <input v-model="form.cnpj" type="text" class="w-full p-2 border rounded-3xl pl-4" v-maska="'##.###.###/####-##'"/>
+                    <span v-if="form.errors.cnpj" class="text-red-500">{{ form.errors.cnpj }}</span>
+                </div>
+                <div>
+                    <label class="font-medium">Senha</label>
+                    <div class="relative">
+                        <input :type="showPassword ? 'text' : 'password'" class="w-full p-2 border rounded-3xl pl-4" v-model="form.password" v-maska/>
+                        <button type="button" @click="showPassword = !showPassword" class="absolute right-3 top-3">
+                            <span v-if="showPassword">Esconder</span>
+                            <span v-else>Mostrar</span>
+                        </button>
+                    </div>
+                    <span v-if="form.errors.password" class="text-red-500">{{ form.errors.password }}</span>
+                </div>
+                <button type="submit" :disabled="form.processing" class="w-full bg-blue-600 text-white rounded-3xl p-3">Entrar</button>
+            </form>
+        </div>
+        <div class="w-full h-full bg-blue-600 rounded-s-2xl text-white flex flex-col justify-center pl-20 gap-10">
+            <h2 class="font-bold text-6xl">CRM</h2>
+            <h2 class="font-semibold text-5xl">Laravel+Inertia+Vue</h2>
+
+            <p class="font-medium text-xl text-slate-300">Organize seus colaboradores e otimize operações com
+                praticidade</p>
+            <p class="font-medium text-xl text-slate-300">Tudo em um só lugar, com alto desempenho e segurança para o
+                seu negócio</p>
+        </div>
+    </div>
+</template>
+
+<style scoped>
+
+</style>
