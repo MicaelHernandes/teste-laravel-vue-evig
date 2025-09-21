@@ -64,7 +64,11 @@ class EmployeeController extends Controller
 
     public function destroy(int $id)
     {
-        // Implementar lógica de exclusão se necessário
-        return redirect()->back()->with('success', 'Colaborador removido com sucesso!');
+        try {
+            $this->employeeService->delete($id);
+            return redirect()->back()->with('success', 'Colaborador removido com sucesso!');
+        } catch (\Exception $e) {
+            return redirect()->back()->withErrors(['error' => 'Erro ao remover colaborador. Tente novamente.']);
+        }
     }
 }
