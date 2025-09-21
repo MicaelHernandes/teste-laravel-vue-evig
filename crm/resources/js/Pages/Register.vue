@@ -40,11 +40,6 @@ watch(
         if (newProps.error) {
             toast.error(newProps.error);
         }
-        if (newProps.errors && typeof newProps.errors === 'object') {
-            Object.values(newProps.errors).forEach((err) => {
-                if (err) toast.error(err);
-            });
-        }
     }
 );
 
