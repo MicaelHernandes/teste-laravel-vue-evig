@@ -13,3 +13,7 @@ Route::middleware('guest')->group( function (){
     Route::post('/register', [CompanyController::class, 'store'])->name('company.register');
     Route::post('/login', [CompanyController::class, 'login'])->name('company.login');
 });
+
+Route::middleware('auth')->group( function (){
+    Route::inertia('/', 'Dashboard')->name('dashboard');
+});
