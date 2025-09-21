@@ -2,9 +2,12 @@
 
 namespace App\Services;
 
+use App\DTOs\Company\CompanyLoginDTO;
 use App\DTOs\Company\CompanyRegisterDTO;
+use App\Exceptions\InvalidCredentialsException;
 use App\Models\Company;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class CompanyService
@@ -20,5 +23,13 @@ class CompanyService
             'nome_fantasia' => $data->nome_fantasia,
         ]);
         return $record;
+    }
+
+    public function login(CompanyLoginDTO $data): void
+    {
+        if(!Auth::attempt(['cnpj' => $data->cnpj, 'password' => $data->password]))
+        {
+            throw new InvalidCredentialsException('Credenciais inválidas!');
+        }
     }
 }

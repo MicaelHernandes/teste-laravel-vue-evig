@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\DTOs\Company\CompanyLoginDTO;
 use App\DTOs\Company\CompanyRegisterDTO;
+use App\Exceptions\InvalidCredentialsException;
+use App\Http\Requests\AuthLoginRequest;
 use App\Http\Requests\AuthRegisterRequest;
 use App\Services\CompanyService;
 use Illuminate\Http\RedirectResponse;
@@ -29,6 +32,23 @@ class CompanyController extends Controller
         catch (\Throwable $th)
         {
             Log::channel('auth')->error('Error during company registration: '.$th->getMessage());
+            return back()->withErrors($th->getMessage());
+        }
+    }
+
+    public function login(AuthLoginRequest $request): RedirectResponse
+    {
+        try
+        {
+            Log::channel('auth')->info('New company login request: ', $request->all());
+            $dto = new CompanyLoginDTO($request->array());
+            $this->_service->login($dto);
+            Log::channel('auth')->info('Company login completed successfully: ', $request->all());
+            return to_route('dashboard');
+        }
+        catch (\Throwable $th)
+        {
+            Log::channel('auth')->error('Error during company login: '.$th->getMessage());
             return back()->withErrors($th->getMessage());
         }
     }
