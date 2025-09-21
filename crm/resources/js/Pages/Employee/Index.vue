@@ -2,11 +2,39 @@
 import { usePage, Link } from "@inertiajs/vue3";
 import CreateEmployeeModal from "@/Components/Employee/CreateEmployeeModal.vue";
 import { ref } from "vue";
+import Emplooye from "@/types/Emplooye";
+import EditEmployeeModal from "@/Components/Employee/EditEmployeeModal.vue";
 
 const page = usePage();
 const props = defineProps([
     'employees'
 ]);
+
+const selectedEmployee = ref<Emplooye | null>(null);
+const showEmployeeDetails = ref(false);
+
+const showEmployeeDetailsModal = (employee: Emplooye) => {
+    selectedEmployee.value = employee;
+    showEmployeeDetails.value = true;
+}
+
+const closeEmployeeDetailsModal = () => {
+    selectedEmployee.value = null;
+    showEmployeeDetails.value = false;
+}
+
+const openEditModal = (employee: any) => {
+    const employeeData: Emplooye = {
+        id: employee.id,
+        name: employee.nome,
+        phone: employee.telefone,
+        email: employee.email,
+        created_at: employee.created_at,
+        updated_at: employee.updated_at
+    };
+    selectedEmployee.value = employeeData;
+    showEmployeeDetails.value = true;
+}
 
 const employeeModal = ref(false);
 const showEmployeeModal = () => {
@@ -29,6 +57,7 @@ const formatDate = (dateString: string) => {
 <template>
     <div class="min-h-screen bg-gray-50 p-6 relative">
         <CreateEmployeeModal v-if="employeeModal" @close-modal="closeEmployeeModal" />
+        <EditEmployeeModal v-if="selectedEmployee" :employee="selectedEmployee" @close-modal="closeEmployeeDetailsModal" />
 
         <!-- Header -->
         <div class="mb-8">
@@ -90,7 +119,7 @@ const formatDate = (dateString: string) => {
                             {{ formatDate(employee.created_at) }}
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
-                            <button class="bg-gray-100 hover:bg-gray-200 text-gray-600 p-2 rounded-full transition-colors">
+                            <button @click="openEditModal(employee)" class="bg-gray-100 hover:bg-gray-200 text-gray-600 p-2 rounded-full transition-colors">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                 </svg>
