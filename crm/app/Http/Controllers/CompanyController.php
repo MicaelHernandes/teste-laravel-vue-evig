@@ -10,6 +10,7 @@ use App\Http\Requests\AuthRegisterRequest;
 use App\Services\CompanyService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
 class CompanyController extends Controller
@@ -51,5 +52,11 @@ class CompanyController extends Controller
             Log::channel('auth')->error('Error during company login: '.$th->getMessage());
             return back()->withErrors($th->getMessage());
         }
+    }
+
+    public function logout(Request $request): RedirectResponse
+    {
+        Auth::logout();
+        return to_route('login');
     }
 }

@@ -6,11 +6,14 @@ import Toast from 'vue-toastification';
 import 'vue-toastification/dist/index.css';
 import '../css/app.css';
 import './bootstrap';
+import Default from "@/Layouts/Default.vue";
 
 createInertiaApp({
     resolve: name => {
         const pages = import.meta.glob('./Pages/**/*.vue', { eager: true })
-        return pages[`./Pages/${name}.vue`]
+        let page = pages[`./Pages/${name}.vue`]
+        page.default.layout = page.default.layout || Default
+        return page
     },
     setup({ el, App, props, plugin }) {
         createApp({ render: () => h(App, props) })

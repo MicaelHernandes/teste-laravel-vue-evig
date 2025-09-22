@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -26,4 +27,9 @@ class Company extends Authenticatable
     protected $casts = [
         'password' => 'hashed',
     ];
+
+    public function employees() : HasMany
+    {
+        return $this->hasMany(CompanyUser::class, 'company_id');
+    }
 }
