@@ -58,8 +58,3 @@ import { Link } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 </script>
 
-<style scoped>
-.sidebar {
-    z-index: 1000;
-}
-</style>

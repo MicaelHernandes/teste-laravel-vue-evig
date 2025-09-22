@@ -77,7 +77,7 @@ const formatDate = (dateString: string) => {
 </script>
 
 <template>
-    <div class="min-h-screen bg-gray-50 p-6 relative">
+    <div class="min-h-screen bg-gray-50 p-6">
         <CreateEmployeeModal v-if="employeeModal" @close-modal="closeEmployeeModal" />
         <EditEmployeeModal v-if="selectedEmployee" :employee="selectedEmployee" @close-modal="closeEmployeeDetailsModal" />
         <DeleteEmployeeModal v-if="showDeleteModal" :employee="employeeToDelete" @close-modal="closeDeleteModal" />
