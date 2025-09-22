@@ -4,6 +4,11 @@ import {RegisterForm} from "@/types/RegisterForm";
 import {ref, onMounted, watch} from 'vue';
 import {useToast} from 'vue-toastification';
 import LoginForm from "@/types/LoginForm";
+import Auth from "@/Layouts/Auth.vue";
+
+defineOptions({
+    layout: Auth
+});
 
 const form = useForm<LoginForm>({
     cnpj: '',
