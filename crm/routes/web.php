@@ -16,6 +16,6 @@ Route::middleware('guest')->group( function (){
 
 Route::middleware('auth')->group( function (){
     Route::get('/logout', [CompanyController::class, 'logout'])->name('company.logout');
-    Route::inertia('/', 'Dashboard')->name('dashboard');
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::resource('employee', EmployeeController::class);
 });
