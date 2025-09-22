@@ -1,7 +1,31 @@
 <template>
-    <div class="sidebar bg-white text-black h-screen w-64 fixed left-0 top-0 text-center">
-        <div class="sidebar-header p-6 border-b border-gray-200">
+    <!-- Overlay para mobile quando sidebar estiver aberta -->
+    <div
+        v-if="isMobileMenuOpen"
+        @click="closeMobileMenu"
+        class="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+    ></div>
+
+    <!-- Sidebar -->
+    <div
+        class="sidebar bg-white text-black h-screen w-64 fixed left-0 top-0 text-center transition-transform duration-300 z-50"
+        :class="{
+            '-translate-x-full lg:translate-x-0': !isMobileMenuOpen,
+            'translate-x-0': isMobileMenuOpen
+        }"
+    >
+        <!-- Header com botão fechar para mobile -->
+        <div class="sidebar-header p-6 border-b border-gray-200 flex justify-between items-center">
             <h2 class="text-xl font-bold">Minha Empresa</h2>
+            <!-- Botão fechar para mobile -->
+            <button
+                @click="closeMobileMenu"
+                class="lg:hidden p-2 rounded-md hover:bg-gray-100"
+            >
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
         </div>
 
         <nav class="sidebar-nav mt-6 mx-2">
@@ -9,6 +33,7 @@
                 <li>
                     <Link
                         :href="route('dashboard')"
+                        @click="closeMobileMenu"
                         class="flex items-center px-6 py-3 text-black"
                         :class="{ 'bg-blue-600 text-white rounded-3xl': $page.component === 'Dashboard' }"
                     >
@@ -25,6 +50,7 @@
                 <li>
                     <Link
                         :href="route('employee.index')"
+                        @click="closeMobileMenu"
                         class="flex items-center px-6 py-3 text-black"
                         :class="{ 'bg-blue-600 text-white rounded-3xl': $page.component && String($page.component).indexOf('Employee') !== -1 }"
                     >
@@ -56,5 +82,42 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
+import { ref, onMounted, onUnmounted } from 'vue';
+
+const isMobileMenuOpen = ref(false);
+
+const toggleMobileMenu = () => {
+    isMobileMenuOpen.value = !isMobileMenuOpen.value;
+};
+
+const closeMobileMenu = () => {
+    isMobileMenuOpen.value = false;
+};
+
+// Fechar menu ao redimensionar para desktop
+const handleResize = () => {
+    if (window.innerWidth >= 1024) { // lg breakpoint
+        isMobileMenuOpen.value = false;
+    }
+};
+
+onMounted(() => {
+    window.addEventListener('resize', handleResize);
+});
+
+onUnmounted(() => {
+    window.removeEventListener('resize', handleResize);
+});
+
+// Expor funções para o componente pai
+defineExpose({
+    toggleMobileMenu,
+    closeMobileMenu
+});
 </script>
 
+<style scoped>
+.sidebar {
+    z-index: 1000;
+}
+</style>
