@@ -9,7 +9,7 @@ import Sidebar from '@/Components/Sidebar.vue';
 
         <!-- Main Content -->
         <div class="flex-1 ml-64">
-            <main class="p-6">
+            <main>
                 <slot></slot>
             </main>
         </div>
