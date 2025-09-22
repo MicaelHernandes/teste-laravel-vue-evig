@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import {Head, useForm, usePage} from "@inertiajs/vue3";
+import {Head, Link, useForm, usePage} from "@inertiajs/vue3";
 import {RegisterForm} from "@/types/RegisterForm";
 import {ref, onMounted, watch} from 'vue';
 import {useToast} from 'vue-toastification';
 import Auth from "@/Layouts/Auth.vue";
+import {route} from "ziggy-js";
 
 defineOptions({
     layout: Auth
@@ -97,6 +98,9 @@ watch(
                     <span v-if="form.errors.nome_fantasia" class="text-red-500">{{ form.errors.nome_fantasia }}</span>
                 </div>
                 <button type="submit" :disabled="form.processing" class="w-full bg-blue-600 text-white rounded-3xl p-3">Registrar</button>
+                <div class="border-t border-slate-300 pt-5 w-full flex flex-col justify-center items-center space-y-2">
+                    <Link :href="route('company.login')" class="bg-blue-600 text-white rounded-3xl px-5 py-2 ml-2 hover:bg-blue-700">Voltar para o login</Link>
+                </div>
             </form>
         </div>
         <div class="w-full h-full bg-blue-600 rounded-s-2xl text-white flex flex-col justify-center pl-20 gap-10">
