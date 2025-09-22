@@ -3,6 +3,11 @@ import {Head, useForm, usePage} from "@inertiajs/vue3";
 import {RegisterForm} from "@/types/RegisterForm";
 import {ref, onMounted, watch} from 'vue';
 import {useToast} from 'vue-toastification';
+import Auth from "@/Layouts/Auth.vue";
+
+defineOptions({
+    layout: Auth
+});
 
 const form = useForm<RegisterForm>({
     cnpj: '',
