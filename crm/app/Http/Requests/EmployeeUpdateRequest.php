@@ -22,10 +22,13 @@ class EmployeeUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
+        $companyId = Auth::user()->id;
+        $employeeId = $this->route('employee');
+
         return [
             'name' => 'required',
-            'phone' => 'required',
-            'email' => 'required|email',
+            'phone' => "required|unique:company_users,telefone,{$employeeId},id,company_id,{$companyId}",
+            'email' => "required|email|unique:company_users,email,{$employeeId},id,company_id,{$companyId}",
         ];
     }
 
@@ -34,8 +37,10 @@ class EmployeeUpdateRequest extends FormRequest
         return [
             'name.required' => 'O campo nome deve ser preenchido.',
             'phone.required' => 'O campo telefone deve ser preenchido.',
+            'phone.unique' => 'Este telefone já está cadastrado na sua empresa.',
             'email.required' => 'O campo email deve ser preenchido.',
-            'email.email' => 'O campo email deve ser um email valido.',
+            'email.email' => 'O campo email deve ser um email válido.',
+            'email.unique' => 'Este email já está cadastrado na sua empresa.'
         ];
     }
 }
