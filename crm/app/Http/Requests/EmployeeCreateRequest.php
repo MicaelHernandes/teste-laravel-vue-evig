@@ -22,10 +22,12 @@ class EmployeeCreateRequest extends FormRequest
      */
     public function rules(): array
     {
+        $companyId = Auth::user()->id;
+
         return [
             'name' => 'required',
-            'phone' => 'required',
-            'email' => 'required|email|unique:company_users,email',
+            'phone' => "required|unique:company_users,telefone,NULL,id,company_id,{$companyId}",
+            'email' => "required|email|unique:company_users,email,NULL,id,company_id,{$companyId}",
         ];
     }
 
@@ -34,9 +36,10 @@ class EmployeeCreateRequest extends FormRequest
         return [
             'name.required' => 'O campo nome deve ser preenchido.',
             'phone.required' => 'O campo telefone deve ser preenchido.',
+            'phone.unique' => 'Este telefone já está cadastrado na sua empresa.',
             'email.required' => 'O campo email deve ser preenchido.',
-            'email.email' => 'O campo email deve ser um email valido.',
-            'email.unique' => 'Email ja cadastrado na base.'
+            'email.email' => 'O campo email deve ser um email válido.',
+            'email.unique' => 'Este email já está cadastrado na sua empresa.'
         ];
     }
 }

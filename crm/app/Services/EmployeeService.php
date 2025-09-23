@@ -5,6 +5,7 @@ namespace App\Services;
 use App\DTOs\Employee\CreateEmployeeDTO;
 use App\DTOs\Employee\UpdateEmployeeDTO;
 use App\Exceptions\EmailAlreadyExistsException;
+use App\Exceptions\PhoneAlreadyExistsException;
 use App\Models\Company;
 use App\Models\CompanyUser;
 use Illuminate\Database\Eloquent\Model;
@@ -28,7 +29,15 @@ class EmployeeService
             ->exists();
 
         if ($emailExists) {
-            throw new EmailAlreadyExistsException("Email informado ja esta sendo utilizado por outro colaborador!");
+            throw new EmailAlreadyExistsException("Email informado ja esta sendo utilizado por outro colaborador nesta empresa!");
+        }
+
+        $phoneExists = $this->model->where('telefone', $data->phone)
+            ->where('company_id', $data->company_id)
+            ->exists();
+
+        if ($phoneExists) {
+            throw new PhoneAlreadyExistsException("Telefone informado ja esta sendo utilizado por outro colaborador nesta empresa!");
         }
 
         $record = $this->model->create([
@@ -49,11 +58,22 @@ class EmployeeService
 
         $emailAlreadyExists = $this->model
             ->where('email', $data->email)
+            ->where('company_id', $record->company_id)
             ->where('id', '!=', $id)
             ->exists();
 
         if ($emailAlreadyExists) {
-            throw new EmailAlreadyExistsException("Email informado ja esta sendo utilizado por outro colaborador!");
+            throw new EmailAlreadyExistsException("Email informado ja esta sendo utilizado por outro colaborador nesta empresa!");
+        }
+
+        $phoneAlreadyExists = $this->model
+            ->where('telefone', $data->phone)
+            ->where('company_id', $record->company_id)
+            ->where('id', '!=', $id)
+            ->exists();
+
+        if ($phoneAlreadyExists) {
+            throw new PhoneAlreadyExistsException("Telefone informado ja esta sendo utilizado por outro colaborador nesta empresa!");
         }
 
         $record->update([
